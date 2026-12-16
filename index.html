@@ -813,6 +813,8 @@ function render(){
 }
 /* ---------- details ---------- */
 const modal = $('modal');
+const carSlug = c => `${c.year}-${c.make}-${c.model}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const carFromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return INVENTORY.find(c => carSlug(c) === h); };
 function openCar(id){
   const c = INVENTORY.find(x => x.id === id); if (!c) return;
   $('sheet').innerHTML = `
@@ -835,12 +837,23 @@ function openCar(id){
       <div class="acts">
         <a href="#contact" class="btn solid" id="inqBtn">${c.status === 'Sold' ? 'Find one like it' : 'Inquire'}</a>
         <a href="tel:${CONFIG.phoneHref}" class="btn">Call</a>
+        <button type="button" class="btn" id="shareBtn">Share link</button>
       </div>
       <a href="${c.carfax || 'https://www.carfax.com/'}" target="_blank" rel="noopener" class="carfax">View CARFAX Report <span aria-hidden="true">&#8599;</span></a>
     </div>`;
   modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden'; lenis && lenis.stop();
   $('xBtn').onclick = closeCar;
+  try { history.replaceState(null, '', '#' + carSlug(c)); } catch (e) {}
+  $('shareBtn').onclick = async () => {
+    const url = location.href.split('#')[0] + '#' + carSlug(c);
+    const title = `${c.year} ${c.make} ${c.model} · Zust Collection`;
+    const b = $('shareBtn');
+    if (navigator.share) { try { await navigator.share({ title, text: title, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; }
+    catch (e) { window.prompt('Copy this link:', url); }
+    setTimeout(() => { if (b.isConnected) b.textContent = 'Share link'; }, 2200);
+  };
   $('inqBtn').onclick = e => {
     closeCar();
     $('topic').value = c.status === 'Sold' ? 'Sourcing request' : 'Vehicle inquiry';
@@ -848,11 +861,15 @@ function openCar(id){
     go(e, '#contact');
   };
 }
-function closeCar(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; lenis && lenis.start(); }
+function closeCar(){ if (carFromHash()) { try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} } modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; lenis && lenis.start(); }
 modal.addEventListener('click', e => { if (e.target === modal) closeCar(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCar(); });
 $('grid').addEventListener('click', e => { if (e.target.closest('a')) return; const a = e.target.closest('.car'); if (a) openCar(+a.dataset.id); });
 $('grid').addEventListener('keydown', e => { const a = e.target.closest('.car'); if (a && e.key === 'Enter') openCar(+a.dataset.id); });
+/* direct links: zustcollection.com/#2016-rolls-royce-wraith opens that car */
+function openFromHash(){ const c = carFromHash(); if (c && !modal.classList.contains('open')) openCar(c.id); }
+window.addEventListener('hashchange', openFromHash);
+window.addEventListener('load', () => setTimeout(openFromHash, 300));
 
 /* ---------- contact ---------- */
 document.querySelectorAll('[data-source]').forEach(a => a.addEventListener('click', () => { $('topic').value = 'Sourcing request'; }));
@@ -1112,7 +1129,7 @@ if (window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
 }
 function go(e, hash){
-  const t = document.querySelector(hash); if (!t) return;
+  let t = null; try { t = document.querySelector(hash); } catch (e) {} if (!t) return;
   if (lenis) { e && e.preventDefault(); lenis.scrollTo(t, { offset: -(nav.offsetHeight + 28) }); }
 }
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const h = a.getAttribute('href'); if (h.length > 1) go(e, h); }));

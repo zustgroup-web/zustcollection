@@ -726,7 +726,7 @@ const CONFIG = {
    price:  number, or null for "Call for price"
    miles, color, hp: leave null / "" to hide them
    vin:    17-character VIN, e.g. "SCA665C55GUX12345"
-   carfax: link to the CARFAX report (leave "" to hide the button)
+   carfax: link to the CARFAX report (placeholder link to carfax.com until set)
    desc:   one or two sentences shown on the spec sheet
    status: "Available", "Incoming" or "Sold"
    sample: true shows a "Sample" label — remove for real cars
@@ -781,7 +781,7 @@ const $ = id => document.getElementById(id);
 const media = (c, dark) => c.img ? `<img src="${c.img}" alt="${c.year} ${c.make} ${c.model}" loading="lazy">` : silhouette(c, dark);
 const money = p => p == null ? 'Call for price' : '$' + p.toLocaleString('en-US');
 const miles = m => m == null ? 'On request' : m.toLocaleString('en-US') + ' mi';
-const specLine = c => [c.color, c.miles != null ? miles(c.miles) : 'Mileage —'].filter(Boolean).join(' · ');
+const specLine = c => [c.color, c.miles != null ? miles(c.miles) : 'XX,XXX mi'].filter(Boolean).join(' · ');
 
 /* ---------- inventory ---------- */
 function render(){
@@ -825,8 +825,8 @@ function openCar(id){
       <p class="price">${c.status === 'Sold' ? 'Sold' : money(c.price)}</p>
       ${c.desc ? `<p class="desc">${c.desc}</p>` : ''}
       <table>
-        <tr><td>Mileage</td><td>${c.miles != null ? miles(c.miles) : '&mdash;'}</td></tr>
-        <tr><td>VIN</td><td class="vin">${c.vin || '&mdash;'}</td></tr>
+        <tr><td>Mileage</td><td>${c.miles != null ? miles(c.miles) : 'XX,XXX mi'}</td></tr>
+        <tr><td>VIN</td><td class="vin">${c.vin || 'XXXXXXXXXXXXXXXXX'}</td></tr>
         <tr><td>Engine</td><td>${c.engine}</td></tr>
         ${c.hp ? `<tr><td>Power</td><td>${c.hp} hp</td></tr>` : ''}
         <tr><td>Transmission</td><td>${c.trans}</td></tr>
@@ -836,7 +836,7 @@ function openCar(id){
         <a href="#contact" class="btn solid" id="inqBtn">${c.status === 'Sold' ? 'Find one like it' : 'Inquire'}</a>
         <a href="tel:${CONFIG.phoneHref}" class="btn">Call</a>
       </div>
-      ${c.carfax ? `<a href="${c.carfax}" target="_blank" rel="noopener" class="carfax">View CARFAX Report <span aria-hidden="true">&#8599;</span></a>` : ''}
+      <a href="${c.carfax || 'https://www.carfax.com/'}" target="_blank" rel="noopener" class="carfax">View CARFAX Report <span aria-hidden="true">&#8599;</span></a>
     </div>`;
   modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden'; lenis && lenis.stop();

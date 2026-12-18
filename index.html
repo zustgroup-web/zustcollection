@@ -757,17 +757,19 @@ const CONFIG = {
    ============================================================ */
 const pics = (folder, n) => Array.from({length: n}, (_, i) => `photos/${folder}/${String(i + 1).padStart(2, '0')}.jpg`);
 const INVENTORY = [
-  {id:1, year:2016, make:"Rolls-Royce", model:"Wraith", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.6L V12 Twin-Turbo", hp:624, trans:"8-Speed Automatic", drive:"RWD", status:"Available", img:"photos/2016-rolls-royce-wraith/01.jpg", featured:true,
+  {id:1, year:2016, make:"Rolls-Royce", model:"Wraith", body:"Coupe", miles:25282, vin:"SCA665C55GUX86188", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.6L V12 Twin-Turbo", hp:624, trans:"8-Speed Automatic", drive:"RWD", status:"Available", img:"photos/2016-rolls-royce-wraith/01.jpg", featured:true,
    photos:pics("2016-rolls-royce-wraith", 40),
    options:["Starlight Headliner", "Black Exterior over Cream Leather with Navy Carpets", "Rear-Hinged Coach Doors", "Black Multi-Spoke Wheels"],
    desc:"Rolls-Royce's most driver-focused grand tourer: a fastback coupe with rear-hinged coach doors, a twin-turbo V12 and the marque's hand-finished interior."},
   {id:2, year:2019, make:"Ferrari", model:"Portofino", body:"Convertible", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.9L V8 Twin-Turbo", hp:591, trans:"7-Speed DCT", drive:"RWD", status:"Pending deal", img:"",
    desc:"Ferrari's front-engined grand touring convertible, with a folding hard top, a twin-turbo V8 and room for weekend luggage."},
-  {id:3, year:2020, make:"Brabus", model:"700 AMG GT 63 S 4-Door", body:"Coupe", miles:null, vin:"W1K7X8KB2LA032136", carfax:"", price:null, color:"", hex:"#55524c", engine:"4.0L V8 Twin-Turbo (Brabus 700)", hp:690, trans:"9-Speed MCT", drive:"AWD (4MATIC+)", status:"Available", img:"",
+  {id:3, year:2020, make:"Brabus", model:"700 AMG GT 63 S 4-Door", body:"Coupe", miles:"About 17,100", vin:"W1K7X8KB2LA032136", carfax:"", price:null, color:"Obsidian Black", hex:"#0e0e10", engine:"4.0L V8 Twin-Turbo, BRABUS PowerXtra", hp:700, trans:"9-Speed MCT", drive:"AWD (4MATIC+)", status:"Available", img:"",
    cut:"photos/2020-brabus-700/card.webp", photos:pics("2020-brabus-700", 20),
-   options:["BRABUS 700 Power Upgrade — Brabus-rated 700 PS (690 hp)", "BRABUS Carbon Fiber Aero — front spoiler lip, rear diffuser, mirror caps", "BRABUS Forged Wheels with Michelin Pilot Sport 4S", "Yellow Brake Calipers", "Carbon Fiber Roof",
-            "Black Leather and Microfiber Interior with Yellow Contrast Stitching", "BRABUS Interior Details — stainless pedals, B-logo shift paddles, embroidered floor mats", "Burmester Surround Sound", "MULTIBEAM LED Headlights", "AMG Performance Steering Wheel with AMG Drive Unit"],
-   desc:"The Mercedes-AMG GT 63 S four-door coupe, upgraded with the Brabus 700 power kit, Brabus carbon fiber aero and Brabus forged wheels."},
+   options:["BRABUS PowerXtra 700 — 700 hp tune with Brabus blow-off valve adapter", "BRABUS Valve-Controlled Sport Exhaust — ceramic-coated tailpipes, carbon sleeves", "BRABUS Carbon Aero — front spoiler, fascia attachments, rear diffuser, mirror covers",
+            "BRABUS Monoblock Z Platinum Edition forged wheels — 21\" front / 22\" rear", "BRABUS Lowering Module", "AMG Night Package", "Carbon Fiber Roof", "AMG Performance Seats",
+            "BRABUS Illuminated Grille Logo and Entrance Panels", "BRABUS Interior Details — aluminum pedals and shift paddles, velour floor and trunk mats", "Ceramic Window Tint",
+            "Brabus Genuine Label Certificate and original Masterpiece Auto build sheet included"],
+   desc:"A genuine Brabus B700 build, serviced and detailed at Brabus (Masterpiece Auto, Miami) and ready to go. Obsidian Black with the AMG Night Package, carbon roof and AMG Performance seats."},
   {id:4, year:2023, make:"BMW", model:"M4 Competition xDrive Convertible", body:"Convertible", miles:31117, vin:"WBS33BA05PCM95179", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.0L I6 Twin-Turbo", hp:503, trans:"8-Speed M Steptronic", drive:"AWD (M xDrive)", status:"Available", img:"",
    cut:"photos/2023-bmw-m4/card.webp", photos:pics("2023-bmw-m4", 21),
    options:["Kyalami Orange / Black Extended Merino Leather", "Carbon Fiber Trim", "Icon Adaptive LED Headlights with Laserlight", "M Compound Brakes with Red Calipers", "M Shadowline Lights", "Neck Warmer", "Wireless Charging",
@@ -833,7 +835,7 @@ const gallery = c => !(c.photos && c.photos.length)
     </div>`;
 let galStep = null;
 const money = p => p == null ? 'Call for price' : '$' + p.toLocaleString('en-US');
-const miles = m => m == null ? 'On request' : m.toLocaleString('en-US') + ' mi';
+const miles = m => m == null ? 'On request' : (typeof m === 'string' ? m : m.toLocaleString('en-US')) + ' mi';
 const specLine = c => [c.color, c.miles != null ? miles(c.miles) : (c.photos ? 'Mileage on request' : 'XX,XXX mi')].filter(Boolean).join(' · ');
 
 /* ---------- inventory ---------- */

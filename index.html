@@ -475,6 +475,24 @@
   .sheet td.vin{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;letter-spacing:.06em}
   .sheet .carfax{display:inline-block;margin-top:22px;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--grey);padding-bottom:4px}
   .sheet .carfax:hover{color:var(--ink);border-color:var(--ink)}
+/* real-photo cars: transparent cutout on the card, gallery + options on the spec sheet */
+.car .ph img.cut{position:absolute;left:7%;width:86%;height:auto;bottom:14%;object-fit:contain}
+.sheet .gal{display:flex;flex-direction:column;background:#141311;min-width:0;position:sticky;top:0;align-self:start;height:calc(92vh - 2px)}
+.sheet .gal .gmain{position:relative;flex:1;min-height:420px}
+.sheet .gal .gmain img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(10,10,10,.55);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .3s,border-color .3s}
+.gnav:hover{background:rgba(241,238,232,.12);border-color:var(--grey)}
+.gnav.prev{left:14px}.gnav.next{right:14px}
+.gcount{position:absolute;right:16px;bottom:12px;font-size:.66rem;letter-spacing:.22em;color:var(--grey-2);background:rgba(10,10,10,.55);padding:5px 9px}
+.gthumbs{display:flex;gap:6px;overflow-x:auto;padding:8px;border-top:1px solid var(--line);scrollbar-width:thin}
+.gthumbs button{flex:0 0 auto;width:76px;height:57px;padding:0;border:1px solid transparent;background:none;cursor:pointer;opacity:.55;transition:opacity .3s,border-color .3s}
+.gthumbs button.on,.gthumbs button:hover{opacity:1;border-color:var(--grey-2)}
+.sheet .gal .gthumbs img{position:static;inset:auto;width:100%;height:100%;object-fit:cover;display:block;transform:none}
+.sheet .opts-h{margin:0 0 8px}
+.sheet .opts{list-style:none;margin:0 0 34px;padding:0;font-size:.9rem}
+.sheet .opts li{position:relative;padding:9px 0 9px 22px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.sheet .opts li::before{content:"";position:absolute;left:0;top:1.3em;width:10px;height:1px;background:var(--grey)}
+@media (max-width:820px){.sheet .gal{position:relative;height:auto}.sheet .gal .gmain{min-height:0;aspect-ratio:4/3;flex:none}}
 </style>
 </head>
 <body>
@@ -731,14 +749,29 @@ const CONFIG = {
    status: "Available", "Incoming" or "Sold"
    sample: true shows a "Sample" label — remove for real cars
    featured: true shows the car large in the Featured section
+   cut:     transparent cutout shown on the inventory card (optional)
+   photos:  gallery photos for the spec sheet, e.g. pics("2023-bmw-m4", 21)
+            loads photos/2023-bmw-m4/01.jpg … 21.jpg (thumbnails in thumbs/)
+   options: high-value options listed on the spec sheet
    ============================================================ */
+const pics = (folder, n) => Array.from({length: n}, (_, i) => `photos/${folder}/${String(i + 1).padStart(2, '0')}.jpg`);
 const INVENTORY = [
   {id:1, year:2016, make:"Rolls-Royce", model:"Wraith", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.6L V12 Twin-Turbo", hp:624, trans:"8-Speed Automatic", drive:"RWD", status:"Available", img:"", featured:true,
    desc:"Rolls-Royce's most driver-focused grand tourer: a fastback coupe with rear-hinged coach doors, a twin-turbo V12 and the marque's hand-finished interior."},
   {id:2, year:2019, make:"Ferrari", model:"Portofino", body:"Convertible", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.9L V8 Twin-Turbo", hp:591, trans:"7-Speed DCT", drive:"RWD", status:"Available", img:"",
    desc:"Ferrari's front-engined grand touring convertible, with a folding hard top, a twin-turbo V8 and room for weekend luggage."},
   {id:3, year:2020, make:"Brabus", model:"AMG GT 63 S", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"4.0L V8 Twin-Turbo", hp:null, trans:"9-Speed Automatic", drive:"AWD", status:"Available", img:"",
-   desc:"The Mercedes-AMG GT 63 S four-door coupe, upgraded by Brabus with its signature performance and styling program."}
+   desc:"The Mercedes-AMG GT 63 S four-door coupe, upgraded by Brabus with its signature performance and styling program."},
+  {id:4, year:2023, make:"BMW", model:"M4 Competition xDrive Convertible", body:"Convertible", miles:31117, vin:"WBS33BA05PCM95179", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.0L I6 Twin-Turbo", hp:503, trans:"8-Speed M Steptronic", drive:"AWD (M xDrive)", status:"Available", img:"",
+   cut:"photos/2023-bmw-m4/card.webp", photos:pics("2023-bmw-m4", 21),
+   options:["Kyalami Orange / Black Extended Merino Leather", "Carbon Fiber Trim", "Icon Adaptive LED Headlights with Laserlight", "M Compound Brakes with Red Calipers", "M Shadowline Lights", "Neck Warmer", "Wireless Charging",
+            "Driving Assistance Professional Package — Active Driving Assistant Pro, Extended Traffic Jam Assistant", "Executive Package — Remote Engine Start, Head-Up Display, Heated Steering Wheel", "Parking Assistance Package — Parking Assistant Plus"],
+   desc:"An M4 Competition convertible with M xDrive, finished in Kyalami Orange and Black extended Merino leather, with carbon fiber trim, Laserlight headlights and the Executive, Driving Assistance Professional and Parking Assistance packages."},
+  {id:5, year:2021, make:"Chevrolet", model:"Corvette Stingray 1LT Z51", body:"Coupe", miles:34419, vin:"1G1YA2D41M5109738", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.2L V8", hp:495, trans:"8-Speed Dual-Clutch", drive:"RWD", status:"Available", img:"",
+   cut:"photos/2021-chevrolet-corvette/card.webp", photos:pics("2021-chevrolet-corvette", 21),
+   options:["Z51 Performance Package — Z51 brakes, suspension, rear spoiler and front splitter", "Magnetic Selective Ride Control", "Performance Exhaust", "Electronic Limited-Slip Differential", "Performance Rear Axle Ratio", "Heavy-Duty Cooling System",
+            "Performance Traction Management", "Performance Data and Video Recorder", "GT1 Bucket Seats — Jet Black Mulan leather with perforated inserts", "Chevrolet Infotainment 3 Premium with Connected Navigation", "High-Performance Tires — 245/35ZR19 front, 305/30ZR20 rear"],
+   desc:"A mid-engine C8 Stingray coupe with the Z51 Performance Package, Magnetic Selective Ride Control, performance exhaust and GT1 bucket seats in Jet Black Mulan leather."}
 ];
 
 /* ---------- monochrome studio silhouettes ---------- */
@@ -778,7 +811,21 @@ function silhouette(c, dark, sweep, reflect){
 }
 
 const $ = id => document.getElementById(id);
-const media = (c, dark) => c.img ? `<img src="${c.img}" alt="${c.year} ${c.make} ${c.model}" loading="lazy">` : silhouette(c, dark);
+const media = (c, dark) => c.cut ? `<img class="cut" src="${c.cut}" alt="${c.year} ${c.make} ${c.model}" loading="lazy">`
+  : c.img ? `<img src="${c.img}" alt="${c.year} ${c.make} ${c.model}" loading="lazy">` : silhouette(c, dark);
+const thumbOf = p => p.replace(/\/([^/]+)$/, '/thumbs/$1');
+const gallery = c => !(c.photos && c.photos.length)
+  ? `<div class="ph">${media(c, true)}${c.sample ? '<span class="sample">Sample</span>' : ''}</div>`
+  : `<div class="ph gal">
+      <div class="gmain" id="gMain">
+        <img id="gImg" src="${c.photos[0]}" alt="${c.year} ${c.make} ${c.model}, photo 1">
+        <button type="button" class="gnav prev" id="gPrev" aria-label="Previous photo">&#8249;</button>
+        <button type="button" class="gnav next" id="gNext" aria-label="Next photo">&#8250;</button>
+        <span class="gcount" id="gCount">1 / ${c.photos.length}</span>
+      </div>
+      <div class="gthumbs" id="gThumbs">${c.photos.map((p, i) => `<button type="button" data-i="${i}"${i ? '' : ' class="on"'} aria-label="Photo ${i + 1}"><img src="${thumbOf(p)}" alt="" loading="lazy"></button>`).join('')}</div>
+    </div>`;
+let galStep = null;
 const money = p => p == null ? 'Call for price' : '$' + p.toLocaleString('en-US');
 const miles = m => m == null ? 'On request' : m.toLocaleString('en-US') + ' mi';
 const specLine = c => [c.color, c.miles != null ? miles(c.miles) : 'XX,XXX mi'].filter(Boolean).join(' · ');
@@ -818,7 +865,7 @@ const carFromHash = () => { const h = decodeURIComponent(location.hash.slice(1))
 function openCar(id){
   const c = INVENTORY.find(x => x.id === id); if (!c) return;
   $('sheet').innerHTML = `
-    <div class="ph">${media(c, true)}${c.sample ? '<span class="sample">Sample</span>' : ''}</div>
+    ${gallery(c)}
     <div class="body">
       <button class="close" id="xBtn">Close</button>
       <p class="cap muted">${c.status}</p>
@@ -834,6 +881,7 @@ function openCar(id){
         <tr><td>Transmission</td><td>${c.trans}</td></tr>
         <tr><td>Drivetrain</td><td>${c.drive}</td></tr>
       </table>
+      ${c.options && c.options.length ? `<p class="cap muted opts-h">High-value options</p><ul class="opts">${c.options.map(o => `<li>${o}</li>`).join('')}</ul>` : ''}
       <div class="acts">
         <a href="#contact" class="btn solid" id="inqBtn">${c.status === 'Sold' ? 'Find one like it' : 'Inquire'}</a>
         <a href="tel:${CONFIG.phoneHref}" class="btn">Call</a>
@@ -844,6 +892,29 @@ function openCar(id){
   modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden'; lenis && lenis.stop();
   $('xBtn').onclick = closeCar;
+  galStep = null;
+  if (c.photos && c.photos.length) {
+    let gi = 0;
+    const N = c.photos.length, thumbs = $('gThumbs');
+    const show = i => {
+      gi = (i + N) % N;
+      $('gImg').src = c.photos[gi];
+      $('gImg').alt = `${c.year} ${c.make} ${c.model}, photo ${gi + 1}`;
+      $('gCount').textContent = `${gi + 1} / ${N}`;
+      [...thumbs.children].forEach((b, k) => b.classList.toggle('on', k === gi));
+      const t = thumbs.children[gi];
+      thumbs.scrollTo({left: t.offsetLeft - (thumbs.clientWidth - t.clientWidth) / 2, behavior: 'smooth'});
+      new Image().src = c.photos[(gi + 1) % N];
+    };
+    galStep = d => show(gi + d);
+    $('gPrev').onclick = () => show(gi - 1);
+    $('gNext').onclick = () => show(gi + 1);
+    thumbs.onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+    let x0 = null;
+    $('gMain').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+    $('gMain').addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(gi + (dx < 0 ? 1 : -1)); x0 = null; });
+    new Image().src = c.photos[1];
+  }
   try { history.replaceState(null, '', '#' + carSlug(c)); } catch (e) {}
   $('shareBtn').onclick = async () => {
     const url = location.href.split('#')[0] + '#' + carSlug(c);
@@ -863,7 +934,10 @@ function openCar(id){
 }
 function closeCar(){ if (carFromHash()) { try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} } modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; lenis && lenis.start(); }
 modal.addEventListener('click', e => { if (e.target === modal) closeCar(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCar(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCar();
+  if (galStep && modal.classList.contains('open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) galStep(e.key === 'ArrowRight' ? 1 : -1);
+});
 $('grid').addEventListener('click', e => { if (e.target.closest('a')) return; const a = e.target.closest('.car'); if (a) openCar(+a.dataset.id); });
 $('grid').addEventListener('keydown', e => { const a = e.target.closest('.car'); if (a && e.key === 'Enter') openCar(+a.dataset.id); });
 /* direct links: zustcollection.com/#2016-rolls-royce-wraith opens that car */

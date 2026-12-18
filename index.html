@@ -249,6 +249,7 @@
   .feat-price p:not(.cap){font-weight:300;font-size:clamp(1.6rem,2.6vw,2.4rem);margin-top:10px}
   .feat-car{width:min(1080px,100%);margin:40px auto 10px;cursor:pointer}
   .feat-car svg{width:100%;height:auto;display:block}
+.feat-car img{width:100%;height:auto;display:block;border:1px solid var(--line)}
   .feat-specs{display:grid;grid-template-columns:repeat(4,1fr) auto;align-items:end;border-top:1px solid var(--line-d)}
   .feat-specs div{padding:28px 20px 0 0}
   .feat-specs div + div{padding-left:28px;border-left:1px solid var(--line-d)}
@@ -756,7 +757,9 @@ const CONFIG = {
    ============================================================ */
 const pics = (folder, n) => Array.from({length: n}, (_, i) => `photos/${folder}/${String(i + 1).padStart(2, '0')}.jpg`);
 const INVENTORY = [
-  {id:1, year:2016, make:"Rolls-Royce", model:"Wraith", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.6L V12 Twin-Turbo", hp:624, trans:"8-Speed Automatic", drive:"RWD", status:"Available", img:"", featured:true,
+  {id:1, year:2016, make:"Rolls-Royce", model:"Wraith", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.6L V12 Twin-Turbo", hp:624, trans:"8-Speed Automatic", drive:"RWD", status:"Available", img:"photos/2016-rolls-royce-wraith/01.jpg", featured:true,
+   photos:pics("2016-rolls-royce-wraith", 40),
+   options:["Starlight Headliner", "Black Exterior over Cream Leather with Navy Carpets", "Rear-Hinged Coach Doors", "Black Multi-Spoke Wheels"],
    desc:"Rolls-Royce's most driver-focused grand tourer: a fastback coupe with rear-hinged coach doors, a twin-turbo V12 and the marque's hand-finished interior."},
   {id:2, year:2019, make:"Ferrari", model:"Portofino", body:"Convertible", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.9L V8 Twin-Turbo", hp:591, trans:"7-Speed DCT", drive:"RWD", status:"Pending deal", img:"",
    desc:"Ferrari's front-engined grand touring convertible, with a folding hard top, a twin-turbo V8 and room for weekend luggage."},
@@ -878,7 +881,7 @@ function openCar(id){
       ${c.desc ? `<p class="desc">${c.desc}</p>` : ''}
       <table>
         <tr><td>Mileage</td><td>${c.miles != null ? miles(c.miles) : (c.photos ? 'On request' : 'XX,XXX mi')}</td></tr>
-        <tr><td>VIN</td><td class="vin">${c.vin || 'XXXXXXXXXXXXXXXXX'}</td></tr>
+        <tr><td>VIN</td><td class="vin">${c.vin || (c.photos ? 'On request' : 'XXXXXXXXXXXXXXXXX')}</td></tr>
         <tr><td>Engine</td><td>${c.engine}</td></tr>
         ${c.hp ? `<tr><td>Power</td><td>${c.hp} hp</td></tr>` : ''}
         <tr><td>Transmission</td><td>${c.trans}</td></tr>

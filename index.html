@@ -758,10 +758,13 @@ const pics = (folder, n) => Array.from({length: n}, (_, i) => `photos/${folder}/
 const INVENTORY = [
   {id:1, year:2016, make:"Rolls-Royce", model:"Wraith", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"6.6L V12 Twin-Turbo", hp:624, trans:"8-Speed Automatic", drive:"RWD", status:"Available", img:"", featured:true,
    desc:"Rolls-Royce's most driver-focused grand tourer: a fastback coupe with rear-hinged coach doors, a twin-turbo V12 and the marque's hand-finished interior."},
-  {id:2, year:2019, make:"Ferrari", model:"Portofino", body:"Convertible", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.9L V8 Twin-Turbo", hp:591, trans:"7-Speed DCT", drive:"RWD", status:"Available", img:"",
+  {id:2, year:2019, make:"Ferrari", model:"Portofino", body:"Convertible", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.9L V8 Twin-Turbo", hp:591, trans:"7-Speed DCT", drive:"RWD", status:"Pending deal", img:"",
    desc:"Ferrari's front-engined grand touring convertible, with a folding hard top, a twin-turbo V8 and room for weekend luggage."},
-  {id:3, year:2020, make:"Brabus", model:"AMG GT 63 S", body:"Coupe", miles:null, vin:"", carfax:"", price:null, color:"", hex:"#55524c", engine:"4.0L V8 Twin-Turbo", hp:null, trans:"9-Speed Automatic", drive:"AWD", status:"Available", img:"",
-   desc:"The Mercedes-AMG GT 63 S four-door coupe, upgraded by Brabus with its signature performance and styling program."},
+  {id:3, year:2020, make:"Brabus", model:"700 AMG GT 63 S 4-Door", body:"Coupe", miles:null, vin:"W1K7X8KB2LA032136", carfax:"", price:null, color:"", hex:"#55524c", engine:"4.0L V8 Twin-Turbo (Brabus 700)", hp:690, trans:"9-Speed MCT", drive:"AWD (4MATIC+)", status:"Available", img:"",
+   cut:"photos/2020-brabus-700/card.webp", photos:pics("2020-brabus-700", 20),
+   options:["BRABUS 700 Power Upgrade — Brabus-rated 700 PS (690 hp)", "BRABUS Carbon Fiber Aero — front spoiler lip, rear diffuser, mirror caps", "BRABUS Forged Wheels with Michelin Pilot Sport 4S", "Yellow Brake Calipers", "Carbon Fiber Roof",
+            "Black Leather and Microfiber Interior with Yellow Contrast Stitching", "BRABUS Interior Details — stainless pedals, B-logo shift paddles, embroidered floor mats", "Burmester Surround Sound", "MULTIBEAM LED Headlights", "AMG Performance Steering Wheel with AMG Drive Unit"],
+   desc:"The Mercedes-AMG GT 63 S four-door coupe, upgraded with the Brabus 700 power kit, Brabus carbon fiber aero and Brabus forged wheels."},
   {id:4, year:2023, make:"BMW", model:"M4 Competition xDrive Convertible", body:"Convertible", miles:31117, vin:"WBS33BA05PCM95179", carfax:"", price:null, color:"", hex:"#55524c", engine:"3.0L I6 Twin-Turbo", hp:503, trans:"8-Speed M Steptronic", drive:"AWD (M xDrive)", status:"Available", img:"",
    cut:"photos/2023-bmw-m4/card.webp", photos:pics("2023-bmw-m4", 21),
    options:["Kyalami Orange / Black Extended Merino Leather", "Carbon Fiber Trim", "Icon Adaptive LED Headlights with Laserlight", "M Compound Brakes with Red Calipers", "M Shadowline Lights", "Neck Warmer", "Wireless Charging",
@@ -828,11 +831,11 @@ const gallery = c => !(c.photos && c.photos.length)
 let galStep = null;
 const money = p => p == null ? 'Call for price' : '$' + p.toLocaleString('en-US');
 const miles = m => m == null ? 'On request' : m.toLocaleString('en-US') + ' mi';
-const specLine = c => [c.color, c.miles != null ? miles(c.miles) : 'XX,XXX mi'].filter(Boolean).join(' · ');
+const specLine = c => [c.color, c.miles != null ? miles(c.miles) : (c.photos ? 'Mileage on request' : 'XX,XXX mi')].filter(Boolean).join(' · ');
 
 /* ---------- inventory ---------- */
 function render(){
-  const rank = {Available:0, Incoming:1, Sold:2};
+  const rank = {Available:0, Incoming:1, 'Pending deal':1, Sold:2};
   $('grid').classList.toggle('n3', INVENTORY.length === 3); $('grid').classList.toggle('n2', INVENTORY.length <= 2);
   const list = INVENTORY.slice()
     .sort((a, b) => rank[a.status] - rank[b.status] || (b.price ?? 0) - (a.price ?? 0));
@@ -874,7 +877,7 @@ function openCar(id){
       <p class="price">${c.status === 'Sold' ? 'Sold' : money(c.price)}</p>
       ${c.desc ? `<p class="desc">${c.desc}</p>` : ''}
       <table>
-        <tr><td>Mileage</td><td>${c.miles != null ? miles(c.miles) : 'XX,XXX mi'}</td></tr>
+        <tr><td>Mileage</td><td>${c.miles != null ? miles(c.miles) : (c.photos ? 'On request' : 'XX,XXX mi')}</td></tr>
         <tr><td>VIN</td><td class="vin">${c.vin || 'XXXXXXXXXXXXXXXXX'}</td></tr>
         <tr><td>Engine</td><td>${c.engine}</td></tr>
         ${c.hp ? `<tr><td>Power</td><td>${c.hp} hp</td></tr>` : ''}
